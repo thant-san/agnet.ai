@@ -10,7 +10,7 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).parent
 
 # Google OAuth Configuration
-GOOGLE_CREDENTIALS_PATH = str(PROJECT_ROOT / "google_crediential.json")
+GOOGLE_CREDENTIALS_PATH = r"C:\Users\HP\ai_teacher_assistant\google_credential.json"
 TOKEN_PATH = PROJECT_ROOT / "token.json"
 
 # Gmail API Scopes

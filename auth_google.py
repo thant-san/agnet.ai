@@ -12,6 +12,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
+from google.auth.transport.requests import Request
 
 
 # %%
@@ -27,11 +28,17 @@ def get_gmail_service():
 
     if not creds or not creds.valid:
         if creds and creds.expired and creds.refresh_token:
-            creds.refresh(Request())  # type: ignore
+            creds.refresh(Request())
         else:
+            # Look for credentials file in current directory or use environment variable
+            credentials_file = os.getenv('GOOGLE_CREDENTIALS_FILE', r'C:\Users\HP\ai_teacher_assistant\google_credential.json')
+            if not os.path.exists(credentials_file):
+                raise FileNotFoundError(f"Credentials file not found: {credentials_file}. Please ensure you have a valid OAuth client JSON file.")
+            
             # Desktop OAuth flow uses a loopback redirect and avoids redirect_uri_mismatch
-            flow = InstalledAppFlow.from_client_secrets_file(os.getenv('C:\Users\HP\ai_teacher_assistant\email_agent_test\emai_agent_ai\goolge_crediential.json'), SCOPES)
+            flow = InstalledAppFlow.from_client_secrets_file(credentials_file, SCOPES)
             creds = flow.run_local_server(port=0)
+        
         with open("token.json", "w") as token:
             token.write(creds.to_json())
     
@@ -39,8 +46,16 @@ def get_gmail_service():
 
 
 # %%
-service = get_gmail_service()
-print("✅ Gmail service is ready.")
+try:
+    service = get_gmail_service()
+    print("✅ Gmail service is ready.")
+except FileNotFoundError as e:
+    print(f"❌ Error: {e}")
+    print("Please ensure you have a valid OAuth client JSON file named 'google_credential.json' in the parent directory")
+    print("or set the GOOGLE_CREDENTIALS_FILE environment variable to point to your credentials file.")
+except Exception as e:
+    print(f"❌ Authentication failed: {e}")
+    print("Please check your credentials and try again.")
 
 
 # %%
